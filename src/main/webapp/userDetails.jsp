@@ -23,110 +23,75 @@
     String role = user.getRole() != null ? user.getRole() : "user";
     String fullName = user.getFullName() != null ? user.getFullName() : "N/A";
     java.text.SimpleDateFormat fmt = new java.text.SimpleDateFormat("MMM dd, yyyy HH:mm");
+    String ctx = request.getContextPath();
+    String initials = fullName.trim().isEmpty() ? "U" : fullName.trim().substring(0, 1).toUpperCase();
+    request.setAttribute("activeNav", "");
 %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>User Details - Admin Dashboard</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: rgb(104, 119, 97); margin: 0; padding: 0; }
-        .container { max-width: 1200px; margin: 20px auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        header { background: rgb(104, 119, 97); color: #fff; text-align: center; padding: 1rem; border-bottom: 3px solid #ffda00; margin-bottom: 20px; }
-        header h1 { margin: 0.3rem 0; }
-        header p { margin: 0; }
-        .user-header { background: #34495e; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
-        .user-header h1 { margin: 0 0 5px 0; }
-        .user-info { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
-        .info-card { background: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #34495e; color: #222; }
-        .btn { display: inline-block; padding: 10px 20px; margin: 5px; text-decoration: none; border-radius: 5px; color: white; text-align: center; transition: all 0.3s ease; border: none; cursor: pointer; font-size: 14px; }
-        .btn:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        .btn-back { background: #6c757d; }
-        .btn-delete { background: #dc3545; }
-        .booking-section { margin-top: 30px; }
-        .booking-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        .booking-table th, .booking-table td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-        .booking-table th { background: #34495e; color: white; font-weight: bold; }
-        .booking-table tr:nth-child(even) { background: #f8f9fa; }
-        .no-bookings { text-align: center; padding: 30px; color: #666; background: #f8f9fa; border-radius: 5px; }
-        .stats { display: flex; justify-content: space-around; margin: 20px 0; text-align: center; flex-wrap: wrap; }
-        .stat-card { background: linear-gradient(135deg, #34495e, #2c3e50); color: white; padding: 25px; border-radius: 10px; flex: 1; margin: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); min-width: 200px; }
-        .stat-number { font-size: 2.5em; font-weight: bold; color: #ffda00; margin-bottom: 10px; }
-        .booking-status { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
-        .status-confirmed { background: #d4edda; color: #155724; }
-        .status-pending { background: #fff3cd; color: #856404; }
-        .status-cancelled { background: #f8d7da; color: #721c24; }
-        .error-message { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin: 10px 0; border: 1px solid #f5c6cb; }
-        .success-message { background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin: 10px 0; border: 1px solid #c3e6cb; }
-        .action-buttons { text-align: center; margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; }
-        .action-buttons form { display: inline; }
-        @media (max-width: 768px) { .user-info { grid-template-columns: 1fr; } .stats { flex-direction: column; } }
-    </style>
+    <title>User details — Cinema admin</title>
+    <%@ include file="/WEB-INF/jspf/head.jspf" %>
 </head>
 <body>
-    <header>
-        <h1>🎬 Admin Dashboard - User Details</h1>
-        <p>Comprehensive user information and booking history</p>
-    </header>
+<%@ include file="/WEB-INF/jspf/site-header.jspf" %>
 
-    <div class="container">
+<main id="main" class="container page-pad">
+    <div class="form-page">
+        <a href="<%= ctx %>/AdminDashboardServlet" class="back-link">← Back to dashboard</a>
+
         <% if (success != null && !success.isEmpty()) { %>
-            <div class="success-message">✅ <%= Validation.escapeHtml(success) %></div>
+            <div class="alert alert-success" role="status"><%= Validation.escapeHtml(success) %></div>
         <% } %>
         <% if (error != null && !error.isEmpty()) { %>
-            <div class="error-message">❌ <%= Validation.escapeHtml(error) %></div>
+            <div class="alert alert-error" role="alert"><%= Validation.escapeHtml(error) %></div>
         <% } %>
 
-        <div class="user-header">
-            <h1>👤 User Details</h1>
-            <p>Complete information for <%= Validation.escapeHtml(fullName) %></p>
-        </div>
+        <section class="card profile-card">
+            <span class="avatar avatar-lg" aria-hidden="true"><%= Validation.escapeHtml(initials) %></span>
+            <div class="profile-main">
+                <span class="eyebrow" style="margin-bottom:6px;">User details</span>
+                <h1><%= Validation.escapeHtml(fullName) %></h1>
+                <p class="profile-email"><%= Validation.escapeHtml(user.getEmail() != null ? user.getEmail() : "N/A") %></p>
+                <span class="badge <%= "admin".equalsIgnoreCase(role) ? "badge-admin" : "badge-mint" %>"><%= Validation.escapeHtml(role.toUpperCase()) %></span>
+            </div>
+        </section>
 
-        <div class="stats">
-            <div class="stat-card">
+        <div class="admin-stats" style="margin-top:0;">
+            <div class="stat-card violet">
+                <div class="stat-label">Total bookings</div>
                 <div class="stat-number"><%= userBookings.size() %></div>
-                <div>Total Bookings</div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number">Ks <%= String.format("%,.0f", totalSpent) %></div>
-                <div>Total Spent</div>
+            <div class="stat-card mint">
+                <div class="stat-label">Total spent</div>
+                <div class="stat-number"><%= String.format("%,.0f", totalSpent) %> <span style="font-size:0.55em;font-weight:700;color:var(--muted);">MMK</span></div>
             </div>
-            <div class="stat-card">
-                <div class="stat-number"><%= "admin".equalsIgnoreCase(role) ? "👑" : "👤" %></div>
-                <div>User Role</div>
-            </div>
-        </div>
-
-        <div class="user-info">
-            <div class="info-card"><strong>User ID:</strong> <%= user.getId() %></div>
-            <div class="info-card"><strong>Full Name:</strong> <%= Validation.escapeHtml(fullName) %></div>
-            <div class="info-card"><strong>Email:</strong> <%= Validation.escapeHtml(user.getEmail() != null ? user.getEmail() : "N/A") %></div>
-            <div class="info-card"><strong>Phone:</strong> <%= Validation.escapeHtml(user.getPhone() != null && !user.getPhone().isEmpty() ? user.getPhone() : "Not provided") %></div>
-            <div class="info-card">
-                <strong>Role:</strong>
-                <span class="booking-status <%= "admin".equalsIgnoreCase(role) ? "status-confirmed" : "status-pending" %>">
-                    <%= Validation.escapeHtml(role.toUpperCase()) %>
-                </span>
-            </div>
-            <div class="info-card">
-                <strong>Registered:</strong>
-                <%= user.getCreatedAt() != null ? fmt.format(user.getCreatedAt()) : "N/A" %>
+            <div class="stat-card accent">
+                <div class="stat-label">User role</div>
+                <div class="stat-number" style="font-size:1.35rem;"><%= Validation.escapeHtml(role.toUpperCase()) %></div>
             </div>
         </div>
 
-        <div class="booking-section">
-            <h2 style="color: #2c3e50; border-bottom: 2px solid #34495e; padding-bottom: 10px;">🎫 Booking History</h2>
+        <div class="profile-info-grid">
+            <div class="profile-info-item"><small>User ID</small><strong>#<%= user.getId() %></strong></div>
+            <div class="profile-info-item"><small>Full name</small><strong><%= Validation.escapeHtml(fullName) %></strong></div>
+            <div class="profile-info-item"><small>Email</small><strong><%= Validation.escapeHtml(user.getEmail() != null ? user.getEmail() : "N/A") %></strong></div>
+            <div class="profile-info-item"><small>Phone</small><strong><%= Validation.escapeHtml(user.getPhone() != null && !user.getPhone().isEmpty() ? user.getPhone() : "Not provided") %></strong></div>
+            <div class="profile-info-item"><small>Role</small><strong><%= Validation.escapeHtml(role.toUpperCase()) %></strong></div>
+            <div class="profile-info-item"><small>Registered</small><strong><%= user.getCreatedAt() != null ? fmt.format(user.getCreatedAt()) : "N/A" %></strong></div>
+        </div>
 
+        <section class="card admin-table-card">
+            <h2>Booking history</h2>
             <% if (!userBookings.isEmpty()) { %>
-                <div style="overflow-x: auto;">
-                    <table class="booking-table">
+                <div class="table-wrap">
+                    <table class="data-table">
                         <thead>
                             <tr>
                                 <th>Booking ID</th>
                                 <th>Movie</th>
-                                <th>Total Price</th>
-                                <th>Booking Date</th>
+                                <th>Total price</th>
+                                <th>Booking date</th>
                                 <th>Status</th>
                             </tr>
                         </thead>
@@ -142,31 +107,34 @@
                             <tr>
                                 <td><strong>#<%= booking[0] %></strong></td>
                                 <td><strong><%= Validation.escapeHtml(bMovie) %></strong></td>
-                                <td style="color: #28a745; font-weight: bold;">Ks <%= String.format("%,.0f", bPrice) %></td>
-                                <td><%= bDate %></td>
-                                <td><span class="booking-status <%= bStatusClass %>"><%= Validation.escapeHtml(bStatus.toUpperCase()) %></span></td>
+                                <td class="price-cell"><%= String.format("%,.0f", bPrice) %> MMK</td>
+                                <td class="cell-nowrap"><%= bDate %></td>
+                                <td><span class="status <%= bStatusClass %>"><%= Validation.escapeHtml(bStatus.toUpperCase()) %></span></td>
                             </tr>
                             <% } %>
                         </tbody>
                     </table>
                 </div>
             <% } else { %>
-                <div class="no-bookings">
-                    <div style="font-size: 48px; margin-bottom: 10px;">🎬</div>
-                    <h3>No Bookings Yet</h3>
+                <div class="empty-state" style="padding:34px 20px;">
+                    <div class="empty-icon" aria-hidden="true">🎬</div>
+                    <h3>No bookings yet</h3>
                     <p>This user hasn't made any movie bookings.</p>
                 </div>
             <% } %>
-        </div>
+        </section>
 
-        <div class="action-buttons">
-            <a href="AdminDashboardServlet" class="btn btn-back">← Back to Dashboard</a>
-            <form action="DeleteUserServlet" method="post" onsubmit="return confirm('Permanently delete this user? ALL their bookings will also be deleted!');">
+        <div class="form-actions" style="border-top:none;padding-top:0;margin-top:8px;">
+            <a href="<%= ctx %>/AdminDashboardServlet" class="btn btn-secondary">← Back to dashboard</a>
+            <form action="<%= ctx %>/DeleteUserServlet" method="post" style="margin:0;" onsubmit="return confirm('Permanently delete this user? ALL their bookings will also be deleted!');">
                 <input type="hidden" name="csrfToken" value="<%= Validation.escapeHtml(csrfToken) %>">
                 <input type="hidden" name="user_id" value="<%= user.getId() %>">
-                <button type="submit" class="btn btn-delete">🗑️ Delete User</button>
+                <button type="submit" class="btn btn-danger-soft">Delete user</button>
             </form>
         </div>
     </div>
+</main>
+
+<%@ include file="/WEB-INF/jspf/site-footer.jspf" %>
 </body>
 </html>

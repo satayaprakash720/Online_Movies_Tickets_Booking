@@ -1,0 +1,37 @@
+<footer class="site-footer">
+    <div class="footer-inner">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="<%= request.getContextPath() %>/index.jsp" aria-label="Cinema home">
+                    <span class="brand-mark" aria-hidden="true">C</span>
+                    <span class="brand-text">CINEMA<span class="brand-dot">.</span></span>
+                </a>
+                <p>Your ticket to great stories. Discover what's showing, pick your favourite seat and book in seconds &mdash; on any device.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Explore</h4>
+                <a href="<%= request.getContextPath() %>/index.jsp">Home</a>
+                <a href="<%= request.getContextPath() %>/Movies.jsp">Movies</a>
+                <a href="<%= request.getContextPath() %>/About.jsp">About us</a>
+                <a href="<%= request.getContextPath() %>/Contact.jsp">Contact</a>
+            </div>
+            <div class="footer-col">
+                <h4>Account</h4>
+                <% if (session.getAttribute("userId") != null) { %>
+                    <a href="<%= request.getContextPath() %>/BookingController?action=viewBookings">My bookings</a>
+                <% } else if (session.getAttribute("adminId") != null) { %>
+                    <a href="<%= request.getContextPath() %>/AdminDashboardServlet">Admin dashboard</a>
+                <% } else { %>
+                    <a href="<%= request.getContextPath() %>/login.jsp">Log in</a>
+                    <a href="<%= request.getContextPath() %>/register.jsp">Create account</a>
+                <% } %>
+                <a href="<%= request.getContextPath() %>/Movies.jsp">Book a ticket</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 Cinema. All rights reserved.</span>
+            <span>Developed by Satya Cinema Team</span>
+        </div>
+    </div>
+</footer>
+<script src="<%= request.getContextPath() %>/assets/js/app.js"></script>

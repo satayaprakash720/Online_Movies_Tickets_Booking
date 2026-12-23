@@ -28,127 +28,68 @@
     String errorMessage = Validation.trim((String) request.getAttribute("errorMessage"));
     String csrfToken = Csrf.token(request.getSession());
     String adminName = (String) session.getAttribute("adminName");
+    String ctx = request.getContextPath();
+    request.setAttribute("activeNav", "");
 %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - Cinema Everywhere</title>
-    <style>
-        body { font-family: Arial, sans-serif; background-color: rgb(104, 119, 97); margin: 0; padding: 0; }
-        header { background: rgb(104, 119, 97); color: #fff; text-align: center; padding: 1rem; border-bottom: 3px solid #ffda00; }
-        header h1 { margin: 0.3rem 0; }
-        header p { margin: 0; }
-        main { padding: 1rem; max-width: 1400px; margin: 0 auto; }
-        .section { background: #fff; margin: 20px 0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .section h2 { color: #2c3e50; border-bottom: 2px solid #34495e; padding-bottom: 10px; margin-top: 0; font-size: 1.5em; }
-        table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
-        table th, table td { border: 1px solid #ddd; padding: 10px; vertical-align: middle; text-align: center; }
-        table th { background: #34495e; color: #fff; font-weight: bold; font-size: 14px; }
-        table tr:nth-child(even) { background: #f8f9fa; }
-        table tr:hover { background: #e9ecef; transition: background 0.3s ease; }
-        .btn { display: inline-block; padding: 8px 16px; background: #28a745; color: #fff; text-decoration: none; border-radius: 4px; text-align: center; margin: 2px; font-size: 14px; border: none; cursor: pointer; transition: all 0.3s ease; }
-        .btn:hover { opacity: 0.9; transform: translateY(-2px); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        .btn-delete { background: #dc3545; }
-        .btn-edit { background: #ffc107; color: #000; }
-        .btn-view { background: #17a2b8; }
-        .top-actions { margin-bottom: 2rem; text-align: center; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .top-actions .btn { margin: 0 10px; padding: 12px 24px; font-size: 16px; font-weight: bold; }
-        td img { display: block; margin: 0 auto; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-        .stats { display: flex; justify-content: space-around; margin: 20px 0; text-align: center; flex-wrap: wrap; }
-        .stat-card { background: linear-gradient(135deg, #34495e, #2c3e50); color: white; padding: 25px; border-radius: 10px; flex: 1; margin: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); min-width: 200px; transition: transform 0.3s ease; }
-        .stat-card:hover { transform: translateY(-5px); }
-        .stat-number { font-size: 2.5em; font-weight: bold; color: #ffda00; margin-bottom: 10px; }
-        .tab-container { margin: 20px 0; position: sticky; top: 0; z-index: 10; background: #fff; }
-        .tabs { display: flex; background: #34495e; border-radius: 8px 8px 0 0; overflow: hidden; }
-        .tab { padding: 15px 30px; background: #2c3e50; color: white; cursor: pointer; border: none; flex: 1; text-align: center; font-size: 16px; font-weight: bold; transition: all 0.3s ease; }
-        .tab:hover { background: #3c5a7a; }
-        .tab.active { background: #ffda00; color: #2c3e50; }
-        .tab-content { display: none; background: white; padding: 20px; border-radius: 0 0 8px 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .tab-content.active { display: block; animation: fadeIn 0.5s ease; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .booking-status { padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; display: inline-block; }
-        .status-confirmed { background: #d4edda; color: #155724; }
-        .status-pending { background: #fff3cd; color: #856404; }
-        .status-cancelled { background: #f8d7da; color: #721c24; }
-        .error-message { background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin: 10px 0; border: 1px solid #f5c6cb; }
-        .success-message { background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin: 10px 0; border: 1px solid #c3e6cb; }
-        .action-buttons { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; align-items: center; }
-        .action-buttons form { display: inline; margin: 0; }
-        .table-responsive { overflow-x: auto; }
-        .admin-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 10px 1rem; background: #1a2739; }
-        .admin-bar a { color: #ffda00; text-decoration: none; font-weight: 600; padding: 8px 14px; border: 1px solid #2a3a4d; border-radius: 6px; }
-        .admin-bar a:hover { background: #ffda00; color: #1a2739; }
-        @media (max-width: 768px) {
-            .stats { flex-direction: column; }
-            .stat-card { margin: 5px 0; }
-            .tabs { flex-direction: column; }
-            table { font-size: 14px; }
-            .top-actions .btn { display: block; margin: 5px 0; width: 100%; }
-        }
-    </style>
+    <title>Admin dashboard — Cinema</title>
+    <%@ include file="/WEB-INF/jspf/head.jspf" %>
 </head>
 <body>
-<div class="admin-bar">
-    <a href="Movies.jsp">← Back to Movies</a>
-    <span style="color:#dde4ee;">Signed in as: <strong><%= Validation.escapeHtml(adminName != null ? adminName : "Administrator") %></strong></span>
-    <form action="logout" method="post" style="margin:0;"><input type="hidden" name="csrfToken" value="<%= Validation.escapeHtml(csrfToken) %>"><button type="submit" style="background:none;border:none;color:#ffda00;font:inherit;font-weight:600;cursor:pointer;padding:8px 14px;">Logout</button></form>
-</div>
+<%@ include file="/WEB-INF/jspf/site-header.jspf" %>
 
-<header>
-    <h1>🎬 Admin Dashboard - Cinema Management System</h1>
-    <p>Manage movies, users, and bookings efficiently</p>
-</header>
+<main id="main" class="container page-pad">
+    <div class="page-hero-row">
+        <div>
+            <span class="eyebrow">Admin panel</span>
+            <h1 style="font-size:clamp(2rem,4.2vw,2.8rem);margin-bottom:8px;">Cinema <span class="gradient-text">dashboard</span></h1>
+            <p class="muted" style="margin:0;">Welcome back, <%= Validation.escapeHtml(adminName != null ? adminName : "Administrator") %>. Manage movies, users and bookings from one place.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="<%= ctx %>/Movies.jsp" class="btn btn-secondary">← View site</a>
+            <a href="<%= ctx %>/addMovie.jsp" class="btn btn-primary">+ Add new movie</a>
+        </div>
+    </div>
 
-<main>
     <% if (successMessage != null && !successMessage.isEmpty()) { %>
-        <div class="success-message"><%= Validation.escapeHtml(successMessage) %></div>
+        <div class="alert alert-success" role="status" style="margin-top:20px;"><%= Validation.escapeHtml(successMessage) %></div>
     <% } %>
     <% if (errorMessage != null && !errorMessage.isEmpty()) { %>
-        <div class="error-message"><%= Validation.escapeHtml(errorMessage) %></div>
+        <div class="alert alert-error" role="alert" style="margin-top:20px;"><%= Validation.escapeHtml(errorMessage) %></div>
     <% } %>
 
-    <!-- Statistics Cards -->
-    <div class="stats">
-        <div class="stat-card">
+    <section class="admin-stats" aria-label="Statistics">
+        <div class="stat-card accent">
+            <div class="stat-label">Total movies</div>
             <div class="stat-number"><%= movies.size() %></div>
-            <div>🎥 Total Movies</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card mint">
+            <div class="stat-label">Total users</div>
             <div class="stat-number"><%= totalUsers %></div>
-            <div>👥 Total Users</div>
         </div>
-        <div class="stat-card">
+        <div class="stat-card violet">
+            <div class="stat-label">Confirmed bookings</div>
             <div class="stat-number"><%= totalBookings %></div>
-            <div>🎫 Confirmed Bookings</div>
         </div>
         <div class="stat-card">
-            <div class="stat-number"><%= String.format("%,.0f", totalRevenue) %> MMK</div>
-            <div>💰 Total Revenue</div>
+            <div class="stat-label">Total revenue</div>
+            <div class="stat-number"><%= String.format("%,.0f", totalRevenue) %> <span style="font-size:0.55em;font-weight:700;color:var(--muted);">MMK</span></div>
         </div>
-    </div>
+    </section>
 
-    <!-- Quick Actions -->
-    <div class="top-actions">
-        <a href="addMovie.jsp" class="btn">➕ Add New Movie</a>
-    </div>
-
-    <!-- Tabs -->
-    <div class="tab-container">
-        <div class="tabs">
-            <button type="button" class="tab active" onclick="showTab('movies', this)">🎬 Movies Management</button>
-            <button type="button" class="tab" onclick="showTab('users', this)">👥 Users Management</button>
-            <button type="button" class="tab" onclick="showTab('bookings', this)">🎫 View Bookings</button>
-        </div>
+    <div class="admin-tabs" role="tablist" aria-label="Dashboard sections">
+        <button type="button" class="admin-tab tab active" data-tab-target="movies" role="tab" aria-selected="true">Movies</button>
+        <button type="button" class="admin-tab tab" data-tab-target="users" role="tab" aria-selected="false">Users</button>
+        <button type="button" class="admin-tab tab" data-tab-target="bookings" role="tab" aria-selected="false">Bookings</button>
     </div>
 
     <!-- Movies Tab -->
     <div id="movies" class="tab-content active">
-        <div class="section">
-            <h2>🎬 All Movies (<%= movies.size() %>)</h2>
-            <div class="table-responsive">
-                <table>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -170,36 +111,33 @@
                                 }
                         %>
                         <tr>
-                            <td><strong><%= m.getId() %></strong></td>
-                            <td><strong><%= mTitle %></strong></td>
-                            <td><%= Validation.escapeHtml(m.getGenre() != null ? m.getGenre() : "-") %></td>
-                            <td><span style="color: #d39e00; font-weight: bold;">⭐ <%= m.getRating() != null ? m.getRating() : "N/A" %></span></td>
-                            <td style="max-width: 250px; text-align: left;"><%= Validation.escapeHtml(mDesc != null ? mDesc : "No description") %></td>
+                            <td><strong>#<%= m.getId() %></strong></td>
+                            <td><div class="cell-title"><span><%= mTitle %></span></div></td>
+                            <td><span class="badge badge-muted"><%= Validation.escapeHtml(m.getGenre() != null ? m.getGenre() : "-") %></span></td>
+                            <td><span class="badge badge-amber">★ <%= m.getRating() != null ? m.getRating() : "N/A" %></span></td>
+                            <td><div class="cell-desc"><%= Validation.escapeHtml(mDesc != null ? mDesc : "No description") %></div></td>
                             <td>
                                 <% if (m.getPosterUrl() != null && !m.getPosterUrl().trim().isEmpty()) { %>
-                                    <img src="<%= Validation.escapeHtml(m.getPosterUrl()) %>" alt="<%= mTitle %>" width="60" height="90" style="object-fit: cover;">
+                                    <img src="<%= Validation.escapeHtml(m.getPosterUrl()) %>" alt="<%= mTitle %>" width="42" height="60" style="object-fit:cover;border-radius:8px;border:1px solid var(--border);" loading="lazy">
                                 <% } else { %>
-                                    <div style="width: 60px; height: 90px; margin: 0 auto; background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #666; font-size: 11px;">No Image</div>
+                                    <span class="badge badge-muted">No image</span>
                                 <% } %>
                             </td>
                             <td>
-                                <div class="action-buttons">
-                                    <a href="EditMovieServlet?id=<%= m.getId() %>" class="btn btn-edit">✏️ Edit</a>
-                                    <form action="DeleteMovieServlet" method="post" onsubmit="return confirm('Delete this movie and all its showtimes?');">
+                                <div class="table-actions">
+                                    <a href="<%= ctx %>/EditMovieServlet?id=<%= m.getId() %>" class="btn btn-secondary btn-sm">Edit</a>
+                                    <form action="<%= ctx %>/DeleteMovieServlet" method="post" onsubmit="return confirm('Delete this movie and all its showtimes?');">
                                         <input type="hidden" name="csrfToken" value="<%= Validation.escapeHtml(csrfToken) %>">
                                         <input type="hidden" name="id" value="<%= m.getId() %>">
-                                        <button type="submit" class="btn btn-delete">🗑️ Delete</button>
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">Delete</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                         <%  }
                            } else { %>
-                        <tr>
-                            <td colspan="7" style="padding: 30px; color: #666;">
-                                <strong>No movies found</strong><br>
-                                <small>Add your first movie using the "Add New Movie" button above</small>
-                            </td>
+                        <tr class="empty-row">
+                            <td colspan="7"><strong>No movies found</strong>Add your first movie using the "Add new movie" button above.</td>
                         </tr>
                         <% } %>
                     </tbody>
@@ -210,18 +148,17 @@
 
     <!-- Users Tab -->
     <div id="users" class="tab-content">
-        <div class="section">
-            <h2>👥 All Registered Users (<%= users.size() %>)</h2>
-            <div class="table-responsive">
-                <table>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Full Name</th>
+                            <th>Full name</th>
                             <th>Email</th>
                             <th>Phone</th>
                             <th>Role</th>
-                            <th>Registration Date</th>
+                            <th>Registered</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -232,33 +169,31 @@
                                 String uName = user.getFullName() != null ? user.getFullName() : "N/A";
                         %>
                         <tr>
-                            <td><strong><%= user.getId() %></strong></td>
+                            <td><strong>#<%= user.getId() %></strong></td>
                             <td><strong><%= Validation.escapeHtml(uName) %></strong></td>
                             <td><%= Validation.escapeHtml(user.getEmail() != null ? user.getEmail() : "N/A") %></td>
                             <td><%= Validation.escapeHtml(user.getPhone() != null && !user.getPhone().isEmpty() ? user.getPhone() : "-") %></td>
                             <td>
-                                <span class="booking-status <%= "admin".equalsIgnoreCase(user.getRole()) ? "status-confirmed" : "status-pending" %>">
+                                <span class="badge <%= "admin".equalsIgnoreCase(user.getRole()) ? "badge-admin" : "badge-mint" %>">
                                     <%= Validation.escapeHtml(user.getRole() != null ? user.getRole().toUpperCase() : "USER") %>
                                 </span>
                             </td>
-                            <td><%= user.getCreatedAt() != null ? fmt.format(user.getCreatedAt()) : "-" %></td>
+                            <td class="cell-nowrap"><%= user.getCreatedAt() != null ? fmt.format(user.getCreatedAt()) : "-" %></td>
                             <td>
-                                <div class="action-buttons">
-                                    <a href="UserDetailsServlet?id=<%= user.getId() %>" class="btn btn-view">👁️ View</a>
-                                    <form action="DeleteUserServlet" method="post" onsubmit="return confirm('Delete this user and all their bookings? This cannot be undone.');">
+                                <div class="table-actions">
+                                    <a href="<%= ctx %>/UserDetailsServlet?id=<%= user.getId() %>" class="btn btn-secondary btn-sm">View</a>
+                                    <form action="<%= ctx %>/DeleteUserServlet" method="post" onsubmit="return confirm('Delete this user and all their bookings? This cannot be undone.');">
                                         <input type="hidden" name="csrfToken" value="<%= Validation.escapeHtml(csrfToken) %>">
                                         <input type="hidden" name="user_id" value="<%= user.getId() %>">
-                                        <button type="submit" class="btn btn-delete">🗑️ Delete</button>
+                                        <button type="submit" class="btn btn-danger-soft btn-sm">Delete</button>
                                     </form>
                                 </div>
                             </td>
                         </tr>
                         <%  }
                            } else { %>
-                        <tr>
-                            <td colspan="7" style="padding: 30px; color: #666;">
-                                <strong>No users found</strong>
-                            </td>
+                        <tr class="empty-row">
+                            <td colspan="7"><strong>No users found</strong>Registered users will appear here.</td>
                         </tr>
                         <% } %>
                     </tbody>
@@ -269,22 +204,21 @@
 
     <!-- Bookings Tab -->
     <div id="bookings" class="tab-content">
-        <div class="section">
-            <h2>🎫 All Movie Bookings (<%= bookings.size() %>)</h2>
-            <div class="table-responsive">
-                <table>
+        <div class="table-card">
+            <div class="table-wrap">
+                <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Booking ID</th>
+                            <th>Booking</th>
                             <th>User</th>
                             <th>Movie</th>
-                            <th>Show Date</th>
-                            <th>Show Time</th>
+                            <th>Show date</th>
+                            <th>Show time</th>
                             <th>Theater</th>
                             <th>Seats</th>
-                            <th>Total Price</th>
+                            <th>Total</th>
                             <th>Status</th>
-                            <th>Booking Date</th>
+                            <th>Booked on</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -298,22 +232,19 @@
                         <tr>
                             <td><strong>#<%= booking.getId() %></strong></td>
                             <td><%= Validation.escapeHtml(booking.getUserName() != null ? booking.getUserName() : "Unknown User") %></td>
-                            <td><%= Validation.escapeHtml(booking.getMovieTitle() != null ? booking.getMovieTitle() : "Unknown Movie") %></td>
-                            <td><%= Validation.escapeHtml(booking.getShowDate() != null ? booking.getShowDate() : "-") %></td>
-                            <td><%= Validation.escapeHtml(booking.getShowTime() != null ? booking.getShowTime() : "-") %></td>
+                            <td><strong><%= Validation.escapeHtml(booking.getMovieTitle() != null ? booking.getMovieTitle() : "Unknown Movie") %></strong></td>
+                            <td class="cell-nowrap"><%= Validation.escapeHtml(booking.getShowDate() != null ? booking.getShowDate() : "-") %></td>
+                            <td class="cell-nowrap"><%= Validation.escapeHtml(booking.getShowTime() != null ? booking.getShowTime() : "-") %></td>
                             <td><%= Validation.escapeHtml(booking.getTheater() != null ? booking.getTheater() : "-") %></td>
                             <td><%= Validation.escapeHtml(booking.getSeats() != null ? booking.getSeats() : "-") %></td>
-                            <td style="color: #28a745; font-weight: bold;"><%= String.format("%,.0f", booking.getTotalPrice()) %> MMK</td>
-                            <td><span class="booking-status <%= statusClass %>"><%= Validation.escapeHtml(status.toUpperCase()) %></span></td>
-                            <td><%= booking.getBookingDate() != null ? fmt.format(booking.getBookingDate()) : "-" %></td>
+                            <td class="price-cell"><%= String.format("%,.0f", booking.getTotalPrice()) %> MMK</td>
+                            <td><span class="status <%= statusClass %>"><%= Validation.escapeHtml(status.toUpperCase()) %></span></td>
+                            <td class="cell-nowrap"><%= booking.getBookingDate() != null ? fmt.format(booking.getBookingDate()) : "-" %></td>
                         </tr>
                         <%  }
                            } else { %>
-                        <tr>
-                            <td colspan="10" style="padding: 30px; color: #666;">
-                                <strong>No bookings found</strong><br>
-                                <small>Bookings will appear here when users make reservations</small>
-                            </td>
+                        <tr class="empty-row">
+                            <td colspan="10"><strong>No bookings found</strong>Bookings will appear here when users make reservations.</td>
                         </tr>
                         <% } %>
                     </tbody>
@@ -323,19 +254,6 @@
     </div>
 </main>
 
-<script>
-    function showTab(tabName, button) {
-        var contents = document.getElementsByClassName("tab-content");
-        for (var i = 0; i < contents.length; i++) {
-            contents[i].classList.remove("active");
-        }
-        var tabs = document.getElementsByClassName("tab");
-        for (var j = 0; j < tabs.length; j++) {
-            tabs[j].classList.remove("active");
-        }
-        document.getElementById(tabName).classList.add("active");
-        button.classList.add("active");
-    }
-</script>
+<%@ include file="/WEB-INF/jspf/site-footer.jspf" %>
 </body>
 </html>

@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 /** Requires an administrator session for every admin page/servlet. */
 public class AdminFilter implements Filter {
@@ -25,6 +27,10 @@ public class AdminFilter implements Filter {
             chain.doFilter(request, response);
             return;
         }
-        res.sendRedirect(req.getContextPath() + "/adminLogin.jsp?error=Please+sign+in+as+administrator");
+
+        // Everyone signs in through the single unified login page.
+        res.sendRedirect(req.getContextPath() + "/login.jsp?error="
+                + URLEncoder.encode("Please sign in to continue.", StandardCharsets.UTF_8)
+                + "&redirect=" + URLEncoder.encode("AdminDashboardServlet", StandardCharsets.UTF_8));
     }
 }

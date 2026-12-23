@@ -19,170 +19,45 @@
         showDates = Collections.emptyList();
     }
 
-    String userName = (String) session.getAttribute("userName");
-    String userAvatar = "";
-    if (userName != null && !userName.trim().isEmpty()) {
-        String[] nameParts = userName.trim().split("\\s+");
-        if (nameParts.length >= 2) {
-            userAvatar = nameParts[0].substring(0, 1) + nameParts[nameParts.length - 1].substring(0, 1);
-        } else {
-            userAvatar = userName.substring(0, Math.min(2, userName.length()));
-        }
-        userAvatar = userAvatar.toUpperCase();
-    }
-
     String errorMessage = Validation.trim((String) request.getAttribute("errorMessage"));
     String csrfToken = Csrf.token(request.getSession());
     String ctx = request.getContextPath();
+    String fallbackPoster = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='450'%3E%3Crect width='300' height='450' fill='%230d1120'/%3E%3Ctext x='150' y='232' fill='%23909bb4' font-family='Arial' font-size='20' text-anchor='middle'%3ENo poster%3C/text%3E%3C/svg%3E";
+    String posterUrl = Validation.escapeHtml(movie.getPosterUrl() != null && !movie.getPosterUrl().trim().isEmpty()
+            ? movie.getPosterUrl() : fallbackPoster);
+    request.setAttribute("activeNav", "movies");
 %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Book Ticket - <%= Validation.escapeHtml(movie.getTitle()) %></title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            background: linear-gradient(135deg, #0f1624 0%, #1a273d 100%);
-            color: #e8edf5;
-            min-height: 100vh;
-        }
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            flex-wrap: wrap;
-            padding: 0.9rem 1.6rem;
-            background: #0b111c;
-            border-bottom: 2px solid #ffda00;
-        }
-        .logo { font-size: 1.5rem; font-weight: 800; color: #ffda00; letter-spacing: 1px; }
-        nav ul { display: flex; gap: 1rem; align-items: center; list-style: none; margin: 0; padding: 0; flex-wrap: wrap; }
-        nav a { color: #dde4ee; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
-        nav a:hover { color: #ffda00; }
-        .user-avatar {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 38px; height: 38px; border-radius: 50%;
-            background: #ffda00; color: #0f1624; font-weight: 800;
-        }
-        .container { max-width: 1080px; margin: 2rem auto; padding: 0 1rem 3rem; }
-        .movie-banner {
-            display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap;
-            background: rgba(255, 255, 255, 0.06); border: 1px solid #2a3a4d;
-            border-radius: 12px; padding: 1.25rem; margin-bottom: 1.5rem;
-        }
-        .movie-banner img {
-            width: 110px; height: 160px; object-fit: cover; border-radius: 8px;
-            border: 2px solid #2a3a4d; background: #1a273d;
-        }
-        .movie-banner h1 { margin: 0 0 0.4rem; color: #ffda00; font-size: 1.65rem; }
-        .movie-banner p { margin: 0.2rem 0; color: #b9c4d4; }
-        .step {
-            background: rgba(255, 255, 255, 0.05); border: 1px solid #2a3a4d;
-            border-radius: 12px; padding: 1.3rem; margin-bottom: 1.25rem;
-        }
-        .step h2 { margin: 0 0 1rem; font-size: 1.15rem; color: #ffda00; }
-        .alert-error {
-            background: rgba(220, 53, 69, 0.18); border: 1px solid #dc3545; color: #ff9ba5;
-            border-radius: 8px; padding: 0.85rem 1rem; margin-bottom: 1rem; font-weight: 600;
-        }
-        .controls { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-        .control { flex: 1 1 240px; }
-        .control label { display: block; margin-bottom: 0.4rem; font-weight: 600; color: #b9c4d4; font-size: 0.9rem; }
-        select {
-            width: 100%; padding: 0.7rem 0.8rem; border-radius: 8px;
-            border: 1px solid #3a4a5f; background: #0f1624; color: #e8edf5; font-size: 0.98rem;
-        }
-        select:disabled { opacity: 0.55; }
-        .hint { margin: 0.75rem 0 0; color: #8fa0b5; font-size: 0.88rem; }
-        .screen {
-            margin: 0 auto 1.4rem; max-width: 560px; text-align: center;
-            padding: 0.5rem; border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px;
-            background: linear-gradient(180deg, rgba(255, 218, 0, 0.35), rgba(255, 218, 0, 0.05));
-            color: #ffda00; font-weight: 700; letter-spacing: 3px; font-size: 0.85rem;
-        }
-        .seat-area { overflow-x: auto; padding-bottom: 0.5rem; }
-        .seat-rows { display: flex; flex-direction: column; gap: 0.55rem; min-width: 560px; }
-        .seat-row { display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
-        .row-label { width: 26px; color: #8fa0b5; font-weight: 700; text-align: center; font-size: 0.85rem; }
-        .seat {
-            width: 38px; height: 34px; border-radius: 7px 7px 3px 3px;
-            border: 1px solid #3a4a5f; background: #223247; color: #d8e2ef;
-            font-size: 0.74rem; font-weight: 600; cursor: pointer; transition: 0.15s;
-        }
-        .seat:hover:not(:disabled) { background: #2f4663; transform: translateY(-2px); }
-        .seat.selected { background: #16c79c; border-color: #16c79c; color: #06231b; }
-        .seat.occupied { background: #4a1f26; border-color: #6b2a34; color: #8c6a70; cursor: not-allowed; text-decoration: line-through; }
-        .seat:disabled { cursor: not-allowed; opacity: 0.7; }
-        .seat.couple { width: 72px; background: #3a2a44; border-color: #5a3f6b; }
-        .seat.couple.selected { background: #b06ef0; border-color: #b06ef0; color: #1d0c2e; }
-        .seat.couple.occupied { background: #4a1f26; border-color: #6b2a34; }
-        .legend { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; margin-top: 1.1rem; font-size: 0.82rem; color: #b9c4d4; }
-        .legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
-        .swatch { width: 18px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #3a4a5f; }
-        .swatch.free { background: #223247; }
-        .swatch.sel { background: #16c79c; }
-        .swatch.occ { background: #4a1f26; }
-        .swatch.couple { background: #3a2a44; border-color: #5a3f6b; }
-        .prices { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; justify-content: center; }
-        .price-chip { background: #18263a; border: 1px solid #2a3a4d; border-radius: 999px; padding: 0.3rem 0.75rem; font-size: 0.8rem; color: #b9c4d4; }
-        .summary-bar {
-            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-            flex-wrap: wrap; background: #0b111c; border: 1px solid #2a3a4d;
-            border-radius: 12px; padding: 1.1rem 1.3rem;
-        }
-        .summary-bar .picked { font-size: 0.95rem; color: #b9c4d4; }
-        .summary-bar .picked strong { color: #ffda00; }
-        .summary-bar .total { font-size: 1.25rem; font-weight: 800; color: #16c79c; }
-        .submit-btn {
-            padding: 0.85rem 1.6rem; background: #ffda00; color: #0f1624;
-            border: none; border-radius: 8px; font-size: 1rem; font-weight: 800; cursor: pointer;
-            transition: 0.2s;
-        }
-        .submit-btn:hover:not(:disabled) { background: #ffe44d; transform: translateY(-2px); }
-        .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-        .empty { text-align: center; color: #ff9ba5; padding: 0.6rem 0; }
-    </style>
+    <title>Book tickets — <%= Validation.escapeHtml(movie.getTitle()) %> — Cinema</title>
+    <%@ include file="/WEB-INF/jspf/head.jspf" %>
 </head>
 <body>
-<header>
-    <div class="logo">Cinema</div>
-    <nav>
-        <ul>
-            <li><a href="<%= ctx %>/index.jsp">Home</a></li>
-            <li><a href="<%= ctx %>/Movies.jsp">Movies</a></li>
-            <li><a href="<%= ctx %>/BookingController?action=viewBookings">My Bookings</a></li>
-            <li><span class="user-avatar" title="<%= Validation.escapeHtml(userName != null ? userName : "User") %>"><%= Validation.escapeHtml(userAvatar) %></span></li>
-            <li><form action="<%= ctx %>/logout" method="post" style="margin:0;"><input type="hidden" name="csrfToken" value="<%= Validation.escapeHtml(csrfToken) %>"><button type="submit" style="background:none;border:none;color:#dde4ee;font:inherit;font-weight:600;font-size:0.92rem;cursor:pointer;padding:0;">Logout</button></form></li>
-        </ul>
-    </nav>
-</header>
+<%@ include file="/WEB-INF/jspf/site-header.jspf" %>
 
-<div class="container">
+<main id="main" class="container page-pad">
+    <a href="<%= ctx %>/movieDetails.jsp?id=<%= movie.getId() %>" class="back-link">← Back to movie details</a>
+
     <% if (errorMessage != null && !errorMessage.isEmpty()) { %>
-        <div class="alert-error"><%= Validation.escapeHtml(errorMessage) %></div>
+        <div class="alert alert-error" role="alert"><%= Validation.escapeHtml(errorMessage) %></div>
     <% } %>
 
-    <div class="movie-banner">
-        <img src="<%= Validation.escapeHtml(movie.getPosterUrl() != null && !movie.getPosterUrl().trim().isEmpty()
-                ? movie.getPosterUrl()
-                : "https://via.placeholder.com/220x320/1a273d/ffffff?text=No+Image") %>"
-             alt="<%= Validation.escapeHtml(movie.getTitle()) %>"
-             onerror="this.onerror=null;this.src='https://via.placeholder.com/220x320/1a273d/ffffff?text=No+Image';">
+    <section class="card booking-banner">
+        <img src="<%= posterUrl %>" alt="<%= Validation.escapeHtml(movie.getTitle()) %> poster"
+             data-fallback="<%= fallbackPoster %>" onerror="this.onerror=null;this.src=this.getAttribute('data-fallback');">
         <div>
+            <span class="eyebrow">Book tickets</span>
             <h1><%= Validation.escapeHtml(movie.getTitle()) %></h1>
-            <p><%= Validation.escapeHtml(movie.getGenre() != null ? movie.getGenre() : "Movie") %>
+            <div class="meta-chips">
+                <span class="chip"><%= Validation.escapeHtml(movie.getGenre() != null && !movie.getGenre().trim().isEmpty() ? movie.getGenre() : "Movie") %></span>
                 <% if (movie.getDuration() != null && !movie.getDuration().trim().isEmpty()) { %>
-                    &middot; <%= Validation.escapeHtml(movie.getDuration()) %>
+                    <span class="chip"><%= Validation.escapeHtml(movie.getDuration()) %></span>
                 <% } %>
-            </p>
-            <p>Choose a show date &amp; time, then pick your seats. Seat prices are calculated on the server at payment.</p>
+            </div>
+            <p class="muted" style="margin-top:10px;">Choose a show date &amp; time, then pick your seats. Seat prices are calculated on the server at payment.</p>
         </div>
-    </div>
+    </section>
 
     <form id="bookingForm" action="<%= ctx %>/BookingController" method="post">
         <input type="hidden" name="csrfToken" value="<%= Validation.escapeHtml(csrfToken) %>">
@@ -191,14 +66,17 @@
         <input type="hidden" name="theater" id="theaterInput" value="Main Hall">
         <input type="hidden" name="seats" id="selectedSeats" value="">
 
-        <div class="step">
-            <h2>1. Select Show Date &amp; Time</h2>
+        <section class="card step-card">
+            <div class="step-head">
+                <span class="step-num" aria-hidden="true">1</span>
+                <h2>Select show date &amp; time</h2>
+            </div>
             <% if (showDates.isEmpty()) { %>
-                <div class="empty">No showtimes are available for this movie right now. Please check back later.</div>
+                <div class="alert alert-info" style="margin-bottom:0;">No showtimes are available for this movie right now. Please check back later.</div>
             <% } else { %>
                 <div class="controls">
                     <div class="control">
-                        <label for="showDate">Show Date</label>
+                        <label for="showDate">Show date</label>
                         <select id="showDate" name="showDate" required>
                             <% for (String date : showDates) { %>
                                 <option value="<%= Validation.escapeHtml(date) %>"><%= Validation.escapeHtml(date) %></option>
@@ -206,7 +84,7 @@
                         </select>
                     </div>
                     <div class="control">
-                        <label for="showTime">Show Time</label>
+                        <label for="showTime">Show time</label>
                         <select id="showTime" name="showTime" required disabled>
                             <option value="">Loading show times...</option>
                         </select>
@@ -214,10 +92,13 @@
                 </div>
                 <p class="hint">Show times and occupied seats are loaded live from the database.</p>
             <% } %>
-        </div>
+        </section>
 
-        <div class="step">
-            <h2>2. Choose Your Seats</h2>
+        <section class="card step-card">
+            <div class="step-head">
+                <span class="step-num" aria-hidden="true">2</span>
+                <h2>Choose your seats</h2>
+            </div>
             <div class="screen">SCREEN</div>
             <div class="seat-area">
                 <div class="seat-rows" id="seatRows"></div>
@@ -226,28 +107,29 @@
                 <span><i class="swatch free"></i> Available</span>
                 <span><i class="swatch sel"></i> Selected</span>
                 <span><i class="swatch occ"></i> Occupied</span>
-                <span><i class="swatch couple"></i> Couple Seat (pair)</span>
+                <span><i class="swatch couple"></i> Couple seat (pair)</span>
             </div>
             <div class="prices">
-                <span class="price-chip">Rows A&ndash;C: 3,000 MMK</span>
-                <span class="price-chip">Rows D&ndash;F: 4,000 MMK</span>
-                <span class="price-chip">Rows G&ndash;I: 5,000 MMK</span>
-                <span class="price-chip">Rows J&ndash;K (couple pair): 15,000 MMK</span>
+                <span class="price-chip">Rows A–C: 3,000 MMK</span>
+                <span class="price-chip">Rows D–F: 4,000 MMK</span>
+                <span class="price-chip">Rows G–I: 5,000 MMK</span>
+                <span class="price-chip">Rows J–K (couple pair): 15,000 MMK</span>
             </div>
             <p class="hint">You can select up to 20 seats per booking. Couple seats are booked as a pair.</p>
-        </div>
+        </section>
 
         <div class="summary-bar">
             <div class="picked">
                 Selected seats: <strong id="selectedSeatsDisplay">None</strong>
                 (<span id="selectedSeatsCount">0</span>)
-                &nbsp;|&nbsp; Estimated total: <span id="totalPrice">0</span> MMK
+                &nbsp;·&nbsp; Estimated total: <span class="total"><span id="totalPrice">0</span> MMK</span>
             </div>
-            <button type="submit" class="submit-btn" id="submitBtn" disabled>Continue to Payment</button>
+            <button type="submit" class="submit-btn" id="submitBtn" disabled>Continue to payment</button>
         </div>
     </form>
-</div>
+</main>
 
+<%@ include file="/WEB-INF/jspf/site-footer.jspf" %>
 <script>
 (function () {
     var ctx = '<%= ctx %>';
