@@ -92,7 +92,7 @@
                         <span class="value"><%= String.format("%,.0f", pending.getTotalPrice()) %> MMK</span>
                     </div>
                 </div>
-                <p class="hint">Seat prices are verified on the server. Your seats are reserved only after payment is confirmed.</p>
+                <p class="hint">Your seats are reserved as soon as payment is confirmed.</p>
             </section>
 
             <section class="card pay-card" aria-label="Payment method">

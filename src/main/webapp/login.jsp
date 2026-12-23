@@ -26,10 +26,6 @@
         response.sendRedirect(Validation.safeRedirect(redirectValue, "index.jsp"));
         return;
     }
-    String customerNotice = (session.getAttribute("userId") != null)
-            ? "You're currently signed in as a customer. Sign in with an administrator account below to open the admin dashboard — this will switch accounts."
-            : null;
-
     String errorMessage = (String) request.getAttribute("errorMessage");
     if (errorMessage == null) {
         errorMessage = Validation.trim(request.getParameter("error"));
@@ -59,13 +55,13 @@
         <section class="auth-visual" aria-hidden="true">
             <div class="auth-visual-bg" style="background-image:url('<%= ctx %>/poster/main.jpg')"></div>
             <div class="auth-visual-content">
-                <span class="hero-badge"><span class="pulse-dot"></span> One login for everyone</span>
+                <span class="hero-badge"><span class="pulse-dot"></span> Welcome to Cinema</span>
                 <h2>Your seat is just<br><span class="gradient-text">one sign-in away.</span></h2>
-                <p>Customers and administrators use the same secure sign-in. We detect your account type and take you to the right place automatically.</p>
+                <p>Sign in to book tickets, pick your seats and manage your movie nights — all in one place.</p>
                 <ul class="auth-points">
                     <li>Book tickets and manage your bookings</li>
-                    <li>Administrators land straight on the dashboard</li>
-                    <li>Protected with CSRF tokens and hashed passwords</li>
+                    <li>Pick your showtime and seats in seconds</li>
+                    <li>Pay with KPay, Wave Pay or CB Pay</li>
                 </ul>
             </div>
         </section>
@@ -80,9 +76,6 @@
             <% } %>
             <% if (errorMessage != null && !errorMessage.isEmpty()) { %>
                 <div class="alert alert-error" role="alert"><%= Validation.escapeHtml(errorMessage) %></div>
-            <% } %>
-            <% if (customerNotice != null) { %>
-                <div class="alert alert-info" role="status"><%= Validation.escapeHtml(customerNotice) %></div>
             <% } %>
 
             <form method="POST" action="<%= ctx %>/login" class="auth-form" novalidate>
@@ -108,12 +101,6 @@
 
                 <button type="submit" class="btn btn-primary btn-lg btn-block">Sign in <span aria-hidden="true">→</span></button>
             </form>
-
-            <div class="auth-note">
-                <span class="badge badge-mint">Customers</span>
-                <span class="badge badge-admin">Administrators</span>
-                <p>Both account types use this same form — no separate admin login needed.</p>
-            </div>
 
             <div class="auth-alt">
                 New to Cinema? <a href="<%= ctx %>/register.jsp">Create an account</a>

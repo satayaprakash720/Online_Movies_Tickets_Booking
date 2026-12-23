@@ -64,7 +64,7 @@
                 if (allMovies.isEmpty()) {
             %>
                 <div class="no-movies">
-                    <p>No movies found in the database. Please check back later!</p>
+                    <p>No movies are showing right now. Please check back later!</p>
                 </div>
             <%
                 } else {

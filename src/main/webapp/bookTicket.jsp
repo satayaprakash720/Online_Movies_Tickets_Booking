@@ -55,7 +55,7 @@
                     <span class="chip"><%= Validation.escapeHtml(movie.getDuration()) %></span>
                 <% } %>
             </div>
-            <p class="muted" style="margin-top:10px;">Choose a show date &amp; time, then pick your seats. Seat prices are calculated on the server at payment.</p>
+            <p class="muted" style="margin-top:10px;">Choose a show date &amp; time, then pick your seats. Seat prices are calculated automatically at payment.</p>
         </div>
     </section>
 
@@ -90,7 +90,7 @@
                         </select>
                     </div>
                 </div>
-                <p class="hint">Show times and occupied seats are loaded live from the database.</p>
+                <p class="hint">Show times and available seats update automatically.</p>
             <% } %>
         </section>
 
