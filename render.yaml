@@ -1,0 +1,25 @@
+# Render Blueprint - deploy this project for free from GitHub.
+# Docs: https://render.com/docs/blueprint-spec
+#
+# After pushing this repo to GitHub:
+#   Render Dashboard -> New -> Blueprint -> select the repo -> Apply.
+# Render will ask you to fill in CINEMA_DB_URL, CINEMA_DB_USER and
+# CINEMA_DB_PASSWORD (see DEPLOY.md for how to get them from a free MySQL host).
+services:
+  - type: web
+    name: online-movies-ticket-booking
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /index.jsp
+    autoDeploy: true
+    envVars:
+      - key: CINEMA_DB_URL
+        sync: false
+      - key: CINEMA_DB_USER
+        sync: false
+      - key: CINEMA_DB_PASSWORD
+        sync: false
+      - key: JAVA_OPTS
+        value: -Xms128m -Xmx320m -XX:MaxMetaspaceSize=128m

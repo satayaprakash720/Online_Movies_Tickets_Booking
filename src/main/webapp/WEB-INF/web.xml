@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+  <display-name>Online_Movies_Tickets_Booking</display-name>
+
+  <!-- 1. Force UTF-8 everywhere -->
+  <filter>
+    <filter-name>EncodingFilter</filter-name>
+    <filter-class>filter.EncodingFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>EncodingFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
+  <!-- 2. Security headers -->
+  <filter>
+    <filter-name>SecurityHeadersFilter</filter-name>
+    <filter-class>filter.SecurityHeadersFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>SecurityHeadersFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
+  <!-- 3. CSRF protection for all state-changing requests -->
+  <filter>
+    <filter-name>CsrfFilter</filter-name>
+    <filter-class>filter.CsrfFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>CsrfFilter</filter-name>
+    <url-pattern>/*</url-pattern>
+  </filter-mapping>
+
+  <!-- 4. Logged-in customer required -->
+  <filter>
+    <filter-name>AuthFilter</filter-name>
+    <filter-class>filter.AuthFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>AuthFilter</filter-name>
+    <url-pattern>/BookTicketServlet</url-pattern>
+    <url-pattern>/bookTicket.jsp</url-pattern>
+    <url-pattern>/payment.jsp</url-pattern>
+    <url-pattern>/bookingConfirmation.jsp</url-pattern>
+    <url-pattern>/myBookings.jsp</url-pattern>
+  </filter-mapping>
+
+  <!-- 5. Administrator required -->
+  <filter>
+    <filter-name>AdminFilter</filter-name>
+    <filter-class>filter.AdminFilter</filter-class>
+  </filter>
+  <filter-mapping>
+    <filter-name>AdminFilter</filter-name>
+    <url-pattern>/adminDashboard.jsp</url-pattern>
+    <url-pattern>/addMovie.jsp</url-pattern>
+    <url-pattern>/editMovie.jsp</url-pattern>
+    <url-pattern>/userDetails.jsp</url-pattern>
+    <url-pattern>/AdminDashboardServlet</url-pattern>
+    <url-pattern>/AddMovieServlet</url-pattern>
+    <url-pattern>/EditMovieServlet</url-pattern>
+    <url-pattern>/DeleteMovieServlet</url-pattern>
+    <url-pattern>/DeleteShowtimeServlet</url-pattern>
+    <url-pattern>/DeleteUserServlet</url-pattern>
+    <url-pattern>/UserDetailsServlet</url-pattern>
+  </filter-mapping>
+
+  <welcome-file-list>
+    <welcome-file>index.jsp</welcome-file>
+  </welcome-file-list>
+
+  <error-page>
+    <error-code>404</error-code>
+    <location>/index.jsp</location>
+  </error-page>
+
+  <session-config>
+    <session-timeout>30</session-timeout>
+    <cookie-config>
+      <http-only>true</http-only>
+    </cookie-config>
+    <tracking-mode>COOKIE</tracking-mode>
+  </session-config>
+</web-app>

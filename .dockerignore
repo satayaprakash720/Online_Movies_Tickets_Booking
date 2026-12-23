@@ -1,0 +1,10 @@
+.git
+build/
+bin/
+.settings/
+.idea/
+.vscode/
+*.log
+*.class
+*.war
+src/main/java/db.properties

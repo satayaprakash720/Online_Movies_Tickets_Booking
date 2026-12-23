@@ -1,0 +1,28 @@
+# ---- Build output / compiled classes ----
+build/
+bin/
+target/
+out/
+*.class
+*.war
+*.ear
+*.log
+
+# ---- Local secrets: NEVER commit database credentials ----
+src/main/java/db.properties
+**/db.properties
+!src/main/java/db.properties.example
+
+# ---- IDE / OS files ----
+.idea/
+*.iml
+.settings/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ---- Local Tomcat / runtime folders ----
+Servers/
+.metadata/
+work/
+temp/
