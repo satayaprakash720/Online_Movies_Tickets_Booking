@@ -4,7 +4,7 @@ A full-stack movie ticket booking web application built with **Java 21, Jakarta 
 
 Customers can browse movies and showtimes, pick seats on an interactive seat map, pay, view/cancel their bookings and rate movies. Administrators get a dashboard to manage movies, showtimes, users and bookings.
 
-> **Live Demo:** `https://your-app-name.onrender.com` ← replace this after deploying (see [DEPLOY.md](DEPLOY.md))
+> **Live Demo:** https://online-movies-ticket-booking.onrender.com
 
 ---
 
