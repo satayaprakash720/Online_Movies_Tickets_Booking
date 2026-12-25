@@ -5,14 +5,15 @@
 .admin-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin: 26px 0 30px;
+    gap: clamp(10px, 1.4vw, 16px);
+    margin: clamp(18px, 2.6vw, 26px) 0 clamp(22px, 3vw, 30px);
 }
 
 .stat-card {
     position: relative;
     overflow: hidden;
-    padding: 22px;
+    padding: clamp(15px, 2vw, 22px);
+    min-width: 0;
     border-radius: var(--radius-lg);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.025));
     border: 1px solid var(--border);
@@ -41,11 +42,12 @@
     align-items: center;
     gap: 8px;
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: clamp(0.68rem, 1vw, 0.78rem);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    margin-bottom: 10px;
+    margin-bottom: clamp(6px, 1vw, 10px);
+    line-height: 1.35;
 }
 
 .stat-number {
@@ -65,6 +67,7 @@
     display: inline-flex;
     gap: 6px;
     flex-wrap: wrap;
+    max-width: 100%;
     padding: 6px;
     border-radius: 999px;
     background: rgba(8, 11, 22, 0.6);
@@ -73,7 +76,7 @@
 }
 
 .admin-tab {
-    padding: 10px 20px;
+    padding: 10px clamp(12px, 1.6vw, 20px);
     border-radius: 999px;
     border: none;
     background: transparent;
@@ -97,15 +100,18 @@
 
 /* Tables */
 .table-card {
-    padding: 8px;
+    padding: clamp(5px, 0.8vw, 8px);
     border-radius: var(--radius-xl);
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
     border: 1px solid var(--border);
     box-shadow: var(--shadow-card);
+    min-width: 0;
 }
 
 .table-wrap {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
     border-radius: var(--radius-lg);
 }
 
@@ -120,7 +126,7 @@
     position: sticky;
     top: 0;
     text-align: left;
-    padding: 14px 16px;
+    padding: 14px clamp(11px, 1.4vw, 16px);
     background: rgba(10, 13, 26, 0.85);
     color: var(--muted);
     font-size: 0.72rem;
@@ -132,7 +138,7 @@
 }
 
 .data-table tbody td {
-    padding: 14px 16px;
+    padding: 14px clamp(11px, 1.4vw, 16px);
     vertical-align: middle;
     border-bottom: 1px solid var(--border);
     color: var(--text-soft);
@@ -212,9 +218,14 @@
 }
 
 @media (max-width: 560px) {
+    .admin-tab { flex: 1; padding: 10px 8px; text-align: center; font-size: 0.84rem; }
+    .admin-tabs { display: flex; width: 100%; border-radius: var(--radius-lg); gap: 4px; padding: 4px; }
+    .data-table { min-width: 680px; font-size: 0.84rem; }
+    .admin-table-card { padding: 16px 12px 6px; }
+}
+
+@media (max-width: 360px) {
     .admin-stats { grid-template-columns: 1fr; }
-    .admin-tab { flex: 1; padding: 10px 12px; text-align: center; }
-    .admin-tabs { display: flex; width: 100%; border-radius: var(--radius-lg); }
 }
 
 /* Admin form pages */
@@ -224,7 +235,7 @@
 }
 
 .form-card {
-    padding: 30px;
+    padding: clamp(18px, 3vw, 30px) clamp(14px, 3vw, 30px);
 }
 
 .form-card-head {
@@ -329,21 +340,26 @@
 }
 
 @media (max-width: 620px) {
-    .form-card { padding: 22px 18px; }
-    .showtime-row { grid-template-columns: 1fr; align-items: stretch; }
+    .showtime-row { grid-template-columns: 1fr; align-items: stretch; gap: 10px; padding: 13px; }
+    .form-actions .btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 420px) {
+    .form-card { padding: 16px 12px; }
+    .showtime-row { padding: 11px 10px; }
 }
 
 /* User details page */
 .profile-card {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 14px 18px;
     flex-wrap: wrap;
-    padding: 26px 28px;
+    padding: clamp(18px, 2.4vw, 26px) clamp(16px, 2.4vw, 28px);
     margin-bottom: 20px;
 }
 
-.profile-card .profile-main { flex: 1; min-width: 200px; }
+.profile-card .profile-main { flex: 1; min-width: min(200px, 100%); }
 .profile-card h1 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 4px; }
 .profile-card .profile-email { color: var(--muted); font-size: 0.92rem; margin: 0 0 10px; }
 

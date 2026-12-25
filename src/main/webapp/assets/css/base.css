@@ -33,6 +33,7 @@
     --font-display: "Sora", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
     --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
     --header-h: 72px;
+    --gutter: clamp(16px, 3.2vw, 32px);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -128,23 +129,23 @@ p {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 var(--gutter);
 }
 
 .container-sm {
     width: 100%;
     max-width: 880px;
     margin: 0 auto;
-    padding: 0 24px;
+    padding: 0 var(--gutter);
 }
 
 .page-pad {
-    padding-top: 36px;
-    padding-bottom: 72px;
+    padding-top: clamp(20px, 4vw, 36px);
+    padding-bottom: clamp(44px, 7vw, 72px);
 }
 
 .section {
-    padding: 56px 0;
+    padding: clamp(40px, 6vw, 60px) 0;
 }
 
 .muted { color: var(--muted); }
@@ -208,11 +209,12 @@ p {
     max-width: 1240px;
     margin: 0 auto;
     height: var(--header-h);
-    padding: 0 24px;
+    padding: 0 var(--gutter);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: clamp(8px, 1.6vw, 20px);
+    min-width: 0;
 }
 
 .brand {
@@ -221,15 +223,16 @@ p {
     gap: 10px;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 1.18rem;
+    font-size: clamp(1.02rem, 1.5vw, 1.18rem);
     letter-spacing: 0.08em;
     color: var(--text);
     flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .brand-mark {
-    width: 36px;
-    height: 36px;
+    width: clamp(32px, 3vw, 36px);
+    height: clamp(32px, 3vw, 36px);
     display: grid;
     place-items: center;
     border-radius: 12px;
@@ -251,11 +254,12 @@ p {
 .site-nav a {
     display: inline-flex;
     align-items: center;
-    padding: 9px 15px;
+    padding: 9px clamp(10px, 1.2vw, 15px);
     border-radius: 999px;
     font-size: 0.93rem;
     font-weight: 600;
     color: var(--text-soft);
+    white-space: nowrap;
     transition: color 0.2s ease, background 0.2s ease;
 }
 
@@ -273,6 +277,7 @@ p {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-shrink: 0;
 }
 
 /* User menu */
@@ -339,7 +344,8 @@ p {
     position: absolute;
     top: calc(100% + 12px);
     right: 0;
-    min-width: 250px;
+    min-width: min(250px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
     padding: 10px;
     border-radius: 18px;
     border: 1px solid var(--border-strong);
@@ -443,7 +449,7 @@ p {
 .nav-toggle.open span:nth-child(2) { opacity: 0; }
 .nav-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 900px) {
+@media (max-width: 1023px) {
     .nav-toggle { display: inline-flex; }
 
     .site-nav {
@@ -454,7 +460,10 @@ p {
         flex-direction: column;
         align-items: stretch;
         gap: 4px;
-        padding: 16px 24px 24px;
+        max-height: calc(100vh - var(--header-h));
+        max-height: calc(100dvh - var(--header-h));
+        overflow-y: auto;
+        padding: 16px var(--gutter) 24px;
         background: rgba(9, 12, 23, 0.98);
         border-bottom: 1px solid var(--border);
         box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.9);
@@ -475,12 +484,50 @@ p {
         padding: 13px 16px;
         border-radius: 12px;
         font-size: 1rem;
+        white-space: normal;
     }
 
     .avatar-name { display: none; }
     .avatar-btn { padding: 4px; }
     .avatar-btn .chevron { display: none; }
     .header-actions .btn-ghost { display: none; }
+}
+
+/* Compact header on small phones (keeps brand + actions on one line at 320px) */
+@media (max-width: 480px) {
+    :root { --header-h: 64px; }
+
+    .brand { gap: 8px; letter-spacing: 0.06em; }
+    .brand-mark { border-radius: 10px; }
+
+    .avatar { width: 32px; height: 32px; font-size: 0.76rem; }
+    .avatar-btn { gap: 7px; }
+    .nav-toggle { width: 40px; height: 40px; }
+    .user-dropdown { top: calc(100% + 8px); }
+}
+
+@media (max-width: 380px) {
+    .header-inner {
+        padding: 0 12px;
+        gap: 6px;
+    }
+
+    .brand {
+        gap: 6px;
+        font-size: 0.98rem;
+    }
+
+    .brand-mark {
+        width: 30px;
+        height: 30px;
+        font-size: 0.94rem;
+    }
+
+    .header-actions { gap: 6px; }
+    .header-actions .btn-sm { padding: 8px 12px; font-size: 0.8rem; }
+    .avatar-btn { padding: 3px; }
+    .avatar-btn .badge-admin { display: none; }
+    .nav-toggle { width: 38px; height: 38px; }
 }
 
 /* ---------- Footer ---------- */
@@ -493,13 +540,13 @@ p {
 .footer-inner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 48px 24px 28px;
+    padding: clamp(36px, 5vw, 48px) var(--gutter) 28px;
 }
 
 .footer-grid {
     display: grid;
     grid-template-columns: 1.6fr 1fr 1fr;
-    gap: 36px;
+    gap: clamp(24px, 4vw, 36px);
     padding-bottom: 32px;
 }
 
@@ -544,6 +591,10 @@ p {
 @media (max-width: 760px) {
     .footer-grid { grid-template-columns: 1fr 1fr; }
     .footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 380px) {
+    .footer-grid { grid-template-columns: 1fr; gap: 22px; }
 }
 
 /* ---------- Buttons ---------- */
@@ -605,7 +656,7 @@ p {
 .btn-danger-soft:hover { background: rgba(251, 113, 133, 0.22); }
 
 .btn-sm { padding: 9px 16px; font-size: 0.84rem; }
-.btn-lg { padding: 15px 28px; font-size: 1rem; }
+.btn-lg { padding: clamp(12px, 1.6vw, 15px) clamp(20px, 2.4vw, 28px); font-size: clamp(0.92rem, 1.1vw, 1rem); }
 .btn-block { width: 100%; }
 
 .btn:disabled,
@@ -800,7 +851,21 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 @media (max-width: 640px) {
-    .form-grid-2 { grid-template-columns: 1fr; }
+    .form-grid-2 { grid-template-columns: 1fr; gap: 0; }
+
+    /* 16px keeps iOS Safari from zooming in on focused fields */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="tel"],
+    input[type="search"],
+    select,
+    textarea {
+        font-size: 1rem;
+    }
 }
 
 /* Password field with show/hide toggle */
@@ -828,11 +893,11 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 
 /* ---------- Page hero (inner pages) ---------- */
 .page-hero {
-    padding: 52px 0 12px;
+    padding: clamp(30px, 5vw, 52px) 0 12px;
 }
 
 .page-hero h1 {
-    font-size: clamp(2rem, 4.4vw, 3.1rem);
+    font-size: clamp(1.8rem, 4.4vw, 3.1rem);
     font-weight: 800;
     margin-bottom: 12px;
 }
@@ -840,7 +905,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 .page-hero p {
     max-width: 620px;
     color: var(--muted);
-    font-size: 1.02rem;
+    font-size: clamp(0.95rem, 1.2vw, 1.02rem);
     margin: 0;
 }
 
@@ -855,7 +920,7 @@ input[type="time"]::-webkit-calendar-picker-indicator {
 /* ---------- Empty states ---------- */
 .empty-state {
     text-align: center;
-    padding: 56px 28px;
+    padding: clamp(36px, 5vw, 56px) clamp(18px, 3vw, 28px);
 }
 
 .empty-state .empty-icon {
@@ -903,14 +968,14 @@ input[type="time"]::-webkit-calendar-picker-indicator {
     transform: translateX(-3px);
 }
 
-/* ---------- Subtle reveal animation ---------- */
-.reveal {
+/* ---------- Subtle reveal animation (only when JS is available) ---------- */
+.js .reveal {
     opacity: 0;
     transform: translateY(18px);
     transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
 }
 
-.reveal.in {
+.js .reveal.in {
     opacity: 1;
     transform: none;
 }
@@ -921,5 +986,5 @@ input[type="time"]::-webkit-calendar-picker-indicator {
         transition-duration: 0.001ms !important;
         scroll-behavior: auto !important;
     }
-    .reveal { opacity: 1; transform: none; }
+    .js .reveal { opacity: 1; transform: none; }
 }
